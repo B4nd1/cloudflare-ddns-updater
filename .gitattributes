@@ -1,0 +1,2 @@
+# Keep LF line endings on Windows too. CRLF breaks the script's first line on Linux.
+* text=auto eol=lf

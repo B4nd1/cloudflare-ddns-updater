@@ -1,0 +1,12 @@
+[Unit]
+Description=Cloudflare DDNS update (user %i)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=%i
+ExecStart=/usr/local/bin/cloudflare-ddns
+TimeoutStartSec=10min
+PrivateTmp=yes
+ProtectSystem=full

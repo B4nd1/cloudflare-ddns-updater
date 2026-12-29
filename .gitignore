@@ -1,0 +1,4 @@
+__pycache__/
+.idea/
+# Settings files hold the API token. cloudflare-ddns.env.example is still tracked.
+*.env

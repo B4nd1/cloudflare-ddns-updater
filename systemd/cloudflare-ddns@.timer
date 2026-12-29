@@ -1,0 +1,10 @@
+[Unit]
+Description=Cloudflare DDNS every 5 minutes (user %i)
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=5min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,16 @@
+# Optional, DELETE_ON_STOP: removes the managed records when this unit stops,
+# including at every shutdown and reboot. The next run creates them again.
+[Unit]
+Description=Delete Cloudflare DDNS records on shutdown (user %i)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=%i
+ExecStart=/bin/true
+ExecStop=/usr/local/bin/cloudflare-ddns --delete
+
+[Install]
+WantedBy=multi-user.target
