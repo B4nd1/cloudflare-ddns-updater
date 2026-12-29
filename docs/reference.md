@@ -6,8 +6,11 @@ reasons behind the behaviour, see [How it works](how-it-works.md).
 ## Command
 
 ```
-cloudflare-ddns [config] [--dry-run] [--delete]
+./ddns.py [config] [--dry-run] [--delete]
 ```
+
+Run it from the project folder. With the link for systemd, the name `cloudflare-ddns` works from
+any folder.
 
 | Argument | Effect |
 | -- | -- |
@@ -28,7 +31,8 @@ A failed notification is logged and does not change the exit code.
 | -- | -- |
 | `~/.config/cloudflare-ddns.env` | Settings. `~` is the home folder of the user that runs the script. A `cloudflare-ddns.env` in the project folder is not read. |
 | `~/.cache/cloudflare-ddns-<hash>.json` | Cache and outage state. The hash comes from the settings file path. `XDG_CACHE_HOME` replaces `~/.cache`. |
-| `/usr/local/bin/cloudflare-ddns` | The script, `ddns.py`. |
+| `ddns.py` in the project folder | The script. |
+| `/usr/local/bin/cloudflare-ddns` | Link to `ddns.py`. Only the systemd units need it. |
 
 ## Settings file format
 

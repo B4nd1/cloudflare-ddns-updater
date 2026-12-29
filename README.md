@@ -55,24 +55,28 @@ Some Cloudflare pages call the **Edit** level **Write**.
 
 ## Set up the script and the settings file
 
+The script runs from the project folder, so there is nothing to install, and a `git pull` updates
+it. The examples use `~/cloudflare-ddns-updater` as the project folder.
+
 The settings file is `~/.config/cloudflare-ddns.env`, in the home folder of the user that runs the
 script. For the user `alice`, that is `/home/alice/.config/cloudflare-ddns.env`.
 
 - The script does **not** read a `cloudflare-ddns.env` in the project folder.
 - Cron or the systemd timer must run as the user who owns the file. If root runs the script, it
   reads `/root/.config/cloudflare-ddns.env`.
-- To use a file in another place, give its path, such as `cloudflare-ddns /etc/cloudflare-ddns.env`.
+- To use a file in another place, give its path, such as `./ddns.py /etc/cloudflare-ddns.env`.
   Add the same path to the crontab line.
 
-Run these commands on the server, in the project folder:
+Run these commands on the server:
 
 ```bash
-sudo install -m 755 ddns.py /usr/local/bin/cloudflare-ddns
+git clone https://github.com/B4nd1/cloudflare-ddns-updater.git ~/cloudflare-ddns-updater
+cd ~/cloudflare-ddns-updater
 mkdir -p ~/.config
 # Overwrites an existing settings file.
 install -m 600 cloudflare-ddns.env.example ~/.config/cloudflare-ddns.env
 nano ~/.config/cloudflare-ddns.env
-cloudflare-ddns --dry-run
+./ddns.py --dry-run
 ```
 
 Set at least the token and `DOMAINS`. Read the `--dry-run` output before you schedule the script.
@@ -85,7 +89,7 @@ token that can only read passes both, and then fails when your address changes.
 Create a test record under a name that you do not use:
 
 ```bash
-DOMAINS=ddns-test.example.hu cloudflare-ddns
+DOMAINS=ddns-test.example.hu ./ddns.py
 ```
 
 The output has a line such as `create A ddns-test.example.hu: 203.0.113.7`. Then delete the
@@ -104,7 +108,7 @@ crontab -e
 Add this line to run the script every 5 minutes:
 
 ```
-*/5 * * * * /usr/local/bin/cloudflare-ddns 2>&1 | logger -t cloudflare-ddns
+*/5 * * * * $HOME/cloudflare-ddns-updater/ddns.py 2>&1 | logger -t cloudflare-ddns
 ```
 
 After 5 minutes, read the log:
@@ -122,10 +126,14 @@ Use a systemd timer if you want one of these:
 - Failed runs appear in `systemctl --failed`.
 - The records are deleted on shutdown.
 
-Use cron or the timer, not both. If you switch from cron, remove the crontab line. Then run these
-commands in the project folder:
+Use cron or the timer, not both. If you switch from cron, remove the crontab line.
+
+The units run `/usr/local/bin/cloudflare-ddns`. The first command below makes that path a link to
+the script in the project folder, so that a `git pull` updates the service too. Run the commands in
+the project folder:
 
 ```bash
+sudo ln -sf "$PWD/ddns.py" /usr/local/bin/cloudflare-ddns
 sudo cp systemd/cloudflare-ddns@.service systemd/cloudflare-ddns@.timer /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now cloudflare-ddns@$USER.timer
@@ -158,7 +166,7 @@ sudo systemctl enable --now cloudflare-ddns-cleanup@$USER.service
 ## Fix a failing run
 
 Changes to the settings file apply on the next run. To compare with Cloudflare without the cache,
-use `CACHE_EXPIRATION=0 cloudflare-ddns`.
+use `CACHE_EXPIRATION=0 ./ddns.py`.
 
 | Message | What to do |
 | -- | -- |
@@ -171,21 +179,17 @@ use `CACHE_EXPIRATION=0 cloudflare-ddns`.
 
 ## Update
 
-Get the new version into the project folder, for example with `git pull`. Then install the script:
-
 ```bash
-sudo install -m 755 ddns.py /usr/local/bin/cloudflare-ddns
+cd ~/cloudflare-ddns-updater
+git pull
 ```
 
-If you use systemd and a unit file changed, copy it again and run `sudo systemctl daemon-reload`.
+The next run uses the new code. Nothing pulls automatically. If you use systemd and a unit file
+changed, copy it again and run `sudo systemctl daemon-reload`.
 
 ## Uninstall
 
-If you use cron, remove the line with `crontab -e`. Then remove the script:
-
-```bash
-sudo rm /usr/local/bin/cloudflare-ddns
-```
+If you use cron, remove the line with `crontab -e`. Then delete the project folder.
 
 If you use systemd and enabled the cleanup unit, stop it first. **Stopping it deletes the managed
 records.**
@@ -194,7 +198,7 @@ records.**
 sudo systemctl disable --now cloudflare-ddns-cleanup@$USER.service
 ```
 
-Then remove the timer, the units, and the script:
+Then remove the timer, the units, and the link:
 
 ```bash
 sudo systemctl disable --now cloudflare-ddns@$USER.timer
@@ -202,7 +206,8 @@ sudo rm /usr/local/bin/cloudflare-ddns /etc/systemd/system/cloudflare-ddns*
 sudo systemctl daemon-reload
 ```
 
-The settings file stays in `~/.config`. It holds your token, so delete it if you no longer need it.
+After that, delete the project folder. The settings file stays in `~/.config`. It holds your token,
+so delete it if you no longer need it.
 
 ## Differences from favonia/cloudflare-ddns
 
