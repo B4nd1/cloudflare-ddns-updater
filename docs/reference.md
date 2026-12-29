@@ -26,7 +26,7 @@ A failed notification is logged and does not change the exit code.
 
 | Path | Content |
 | -- | -- |
-| `~/.config/cloudflare-ddns.env` | Settings. |
+| `~/.config/cloudflare-ddns.env` | Settings. `~` is the home folder of the user that runs the script. A `cloudflare-ddns.env` in the project folder is not read. |
 | `~/.cache/cloudflare-ddns-<hash>.json` | Cache and outage state. The hash comes from the settings file path. `XDG_CACHE_HOME` replaces `~/.cache`. |
 | `/usr/local/bin/cloudflare-ddns` | The script, `ddns.py`. |
 
@@ -50,7 +50,8 @@ A failed notification is logged and does not change the exit code.
 | `CLOUDFLARE_API_TOKEN_FILE` | | File that holds only the token. If set, it replaces `CLOUDFLARE_API_TOKEN`. |
 
 DNS records need the zone permission **DNS Edit**. WAF lists need the account permission
-**Account Filter Lists Edit**.
+**Account Filter Lists Edit**. To create the token, follow
+[Create an API token](../README.md#create-an-api-token).
 
 ### Domains
 
